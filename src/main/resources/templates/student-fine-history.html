@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Fine History - My Library</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #263238;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #263b70;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            background: #263b70;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #263b70;
+        }
+
+        .card h3 {
+            color: #777;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 28px;
+            color: #263b70;
+        }
+
+        .paid {
+            border-left-color: #16a34a;
+        }
+
+        .paid h2 {
+            color: #16a34a;
+        }
+
+        .unpaid {
+            border-left-color: #dc2626;
+        }
+
+        .unpaid h2 {
+            color: #dc2626;
+        }
+
+        .history-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .history-section h2 {
+            margin-bottom: 20px;
+            color: #263b70;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #263b70;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8f9fc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .badge-unpaid {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .badge-no-fine {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+        .note {
+            margin-top: 20px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                align-items: flex-start;
+            }
+
+            .history-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>💰 My Fine History</h1>
+            <p class="subtitle">View your book fines and payment records</p>
+        </div>
+
+        <div class="nav-links">
+            <a th:href="@{/student/dashboard}">Dashboard</a>
+            <a th:href="@{/student/my-books}">My Issued Books</a>
+        </div>
+    </header>
+
+    <!-- Fine Summary -->
+
+    <div class="summary">
+
+        <div class="card">
+            <h3>Total Fine</h3>
+            <h2 th:text="|₹${totalFine}|">₹0</h2>
+        </div>
+
+        <div class="card paid">
+            <h3>Paid Fine</h3>
+            <h2 th:text="|₹${paidFine}|">₹0</h2>
+        </div>
+
+        <div class="card unpaid">
+            <h3>Unpaid Fine</h3>
+            <h2 th:text="|₹${unpaidFine}|">₹0</h2>
+        </div>
+
+    </div>
+
+    <!-- Fine History Table -->
+
+    <div class="history-section">
+
+        <h2>📋 Book-wise Fine Details</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Book Name</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Fine Amount</th>
+                    <th>Payment Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="issue : ${bookIssues}">
+
+                    <td th:text="${issue.id}">1</td>
+
+                    <td th:text="${issue.book.title}">
+                        Java Programming
+                    </td>
+
+                    <td th:text="${issue.issueDate}">2026-12-21</td>
+
+                    <td th:text="${issue.dueDate}">2026-12-23</td>
+
+                    <td th:text="${issue.returnDate != null ? issue.returnDate : 'Not Returned'}">
+                        Not Returned
+                    </td>
+
+                    <td th:text="|₹${issue.fineAmount}|">₹0</td>
+
+                    <td>
+                        <span class="badge badge-paid"
+                              th:if="${issue.paymentStatus == 'PAID'}">
+                            PAID
+                        </span>
+
+                        <span class="badge badge-unpaid"
+                              th:if="${issue.paymentStatus == 'UNPAID'}">
+                            UNPAID
+                        </span>
+
+                        <span class="badge badge-no-fine"
+                              th:if="${issue.paymentStatus == 'NO_FINE'}">
+                            NO FINE
+                        </span>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(bookIssues)}">
+                    <td colspan="7" class="empty-message">
+                        No Fine History Available.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="note">
+            Fine Rate: ₹5 per late day.
+            Payment status is updated by the library administrator.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

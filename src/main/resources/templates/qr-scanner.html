@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Scanner | Library Management System</title>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #24324a;
+            margin-bottom: 10px;
+        }
+
+        .scanner-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result h2 {
+            color: #24324a;
+            margin-bottom: 12px;
+        }
+
+        .result p {
+            margin: 8px 0;
+            color: #334155;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>📷 Admin QR Scanner</h1>
+        <p>Scan Book or Student QR Code</p>
+    </div>
+
+    <div class="scanner-box">
+
+        <div id="reader"></div>
+
+        <p class="status" id="status">
+            Camera permission allow करें और QR Code scan करें।
+        </p>
+
+        <div class="result" id="result">
+            <h2>✅ QR Code Scanned!</h2>
+
+            <p><strong>Type:</strong> <span id="qrType"></span></p>
+            <p><strong>ID:</strong> <span id="qrId"></span></p>
+            <p><strong>QR Data:</strong> <span id="qrData"></span></p>
+        </div>
+
+    </div>
+
+    <a href="/" class="back-btn">← Back to Dashboard</a>
+
+</div>
+
+<script>
+
+    function onScanSuccess(decodedText, decodedResult) {
+
+        const resultBox = document.getElementById("result");
+        const status = document.getElementById("status");
+
+        const qrData = decodedText.trim();
+        const parts = qrData.split(":");
+
+        if (parts.length === 2 &&
+            (parts[0] === "BOOK" || parts[0] === "STUDENT") &&
+            /^\d+$/.test(parts[1])) {
+
+            document.getElementById("qrType").textContent = parts[0];
+            document.getElementById("qrId").textContent = parts[1];
+            document.getElementById("qrData").textContent = qrData;
+
+            resultBox.style.display = "block";
+            status.textContent = "QR Code successfully scanned!";
+
+            html5QrcodeScanner.clear();
+
+        } else {
+            status.textContent = "Invalid QR Code. Please scan a Library Book or Student QR Code.";
+        }
+    }
+
+    function onScanFailure(error) {
+        // Scanning continues automatically.
+    }
+
+    const html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader",
+        {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+        },
+        false
+    );
+
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Fine Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #333;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            border-left: 5px solid #2563eb;
+        }
+
+        .summary h3 {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .total {
+            font-size: 32px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .fine {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .no-fine {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .issued {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .unpaid {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .paid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .no-fine-status {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .paid-btn {
+            background: #15803d;
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .paid-btn:hover {
+            background: #166534;
+        }
+
+        .processed {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 700px) {
+            header {
+                padding: 18px;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>📚 My Library</h2>
+
+    <nav>
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/issue-books}">Issue Books</a>
+    </nav>
+
+</header>
+
+<div class="container">
+
+    <h1>💰 Fine Management</h1>
+
+    <!-- Success Message -->
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="summary">
+
+        <h3>Total Fine</h3>
+
+        <div class="total"
+             th:text="'₹' + ${totalFine}">
+            ₹0
+        </div>
+
+        <p>Fine Rate: ₹5 per late day</p>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Issue ID</th>
+                    <th>Student Name</th>
+                    <th>Student Email</th>
+                    <th>Book Title</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Issue Status</th>
+                    <th>Fine Amount</th>
+                    <th>Payment Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="issue : ${issues}">
+
+                    <td th:text="${issue.id}"></td>
+
+                    <td th:text="${issue.student.name}"></td>
+
+                    <td th:text="${issue.student.email}"></td>
+
+                    <td th:text="${issue.book.title}"></td>
+
+                    <td th:text="${issue.dueDate}"></td>
+
+                    <td th:text="${issue.returnDate != null ? issue.returnDate : 'Not Returned'}"></td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${issue.status == 'ISSUED'} ? ' issued' : ''"
+                              th:text="${issue.status}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <span th:if="${issue.fineAmount > 0}"
+                              class="fine"
+                              th:text="'₹' + ${issue.fineAmount}">
+                        </span>
+
+                        <span th:if="${issue.fineAmount == 0}"
+                              class="no-fine">
+                            ₹0
+                        </span>
+                    </td>
+
+                    <!-- Payment Status -->
+                    <td>
+                        <span class="status"
+                              th:classappend="${issue.paymentStatus == 'PAID'} ? ' paid' :
+                              (${issue.paymentStatus == 'UNPAID'} ? ' unpaid' : ' no-fine-status')"
+                              th:text="${issue.paymentStatus}">
+                        </span>
+                    </td>
+
+                    <!-- Admin Payment Action -->
+                    <td>
+
+                        <form th:if="${issue.status == 'RETURNED'
+                                      and issue.fineAmount > 0
+                                      and issue.paymentStatus != 'PAID'}"
+                              th:action="@{/issue-books/mark-paid/{id}(id=${issue.id})}"
+                              method="post">
+
+                            <button type="submit" class="paid-btn">
+                                Mark as PAID
+                            </button>
+
+                        </form>
+
+                        <span th:if="${issue.paymentStatus == 'PAID'}"
+                              class="processed">
+                            ✓ Payment Done
+                        </span>
+
+                        <span th:if="${issue.paymentStatus == 'NO_FINE'}">
+                            No Payment
+                        </span>
+
+                        <span th:if="${issue.status == 'ISSUED'
+                                      and issue.paymentStatus == 'UNPAID'}">
+                            Return Book First
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(issues)}">
+                    <td colspan="10" class="empty">
+                        No Fine Records Found
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

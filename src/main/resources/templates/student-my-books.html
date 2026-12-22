@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Issued Books</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #333;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .fine-summary {
+            background: white;
+            padding: 22px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 5px solid #dc2626;
+        }
+
+        .fine-summary h3 {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .fine-summary h2 {
+            color: #dc2626;
+            font-size: 30px;
+        }
+
+        .fine-summary p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .book-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        .book-card h2 {
+            color: #2563eb;
+            margin-bottom: 15px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .detail {
+            margin-bottom: 10px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .returned {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .fine {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .no-fine {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 50px 20px;
+            border-radius: 12px;
+        }
+
+        .empty h2 {
+            margin-bottom: 12px;
+        }
+
+        .empty a {
+            display: inline-block;
+            margin-top: 20px;
+            background: #2563eb;
+            color: white;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        @media(max-width: 700px) {
+            header {
+                padding: 18px;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>📚 My Library</h2>
+
+    <nav>
+        <a th:href="@{/student/dashboard}">Dashboard</a>
+        <a th:href="@{/student/books}">Browse Books</a>
+    </nav>
+
+</header>
+
+<div class="container">
+
+    <h1>📚 My Issued Books</h1>
+
+    <p class="subtitle">
+        Track your issued books, due dates, return status and late fines.
+        Late fine rate: ₹5 per day.
+    </p>
+
+    <!-- Total Fine Summary -->
+
+    <div class="fine-summary">
+
+        <h3>💰 Total Fine Due</h3>
+
+        <h2 th:text="|₹${totalFineDue != null ? totalFineDue : 0}|">
+            ₹0
+        </h2>
+
+        <p>
+            Your total outstanding fine for all issued books.
+        </p>
+
+        <p>
+            Fine Rate: ₹5 per late day.
+        </p>
+
+    </div>
+
+    <!-- Empty State -->
+
+    <div th:if="${#lists.isEmpty(bookIssues)}" class="empty">
+
+        <h2>📖 No Books Found</h2>
+
+        <p>You have not issued any books yet.</p>
+
+        <a th:href="@{/student/books}">Browse Books</a>
+
+    </div>
+
+    <!-- Issued Books -->
+
+    <div th:each="issue : ${bookIssues}" class="book-card">
+
+        <h2 th:text="${issue.book.title}">Book Title</h2>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Author</strong>
+                <span th:text="${issue.book.author}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Issue Date</strong>
+                <span th:text="${issue.issueDate}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Due Date</strong>
+                <span th:text="${issue.dueDate}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Return Date</strong>
+                <span th:text="${issue.returnDate != null ? issue.returnDate : 'Not Returned'}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Status</strong>
+
+                <span class="status"
+                      th:classappend="${issue.status == 'RETURNED'} ? ' returned' : ''"
+                      th:text="${issue.status}">
+                </span>
+            </div>
+
+            <div class="detail">
+                <strong>ISBN</strong>
+                <span th:text="${issue.book.isbn}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Fine Amount</strong>
+
+                <span th:if="${issue.fineAmount > 0}"
+                      class="fine"
+                      th:text="|₹${issue.fineAmount}|">
+                </span>
+
+                <span th:if="${issue.fineAmount == 0}"
+                      class="no-fine">
+                    ₹0 - No Fine
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

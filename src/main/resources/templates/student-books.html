@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Browse Books | My Library</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+        }
+
+        .header {
+            background: #172554;
+            color: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .header a.reservation-link {
+            background: #059669;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .title {
+            margin-bottom: 25px;
+            color: #172554;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .search-box button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .book-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .book-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .book-card h3 {
+            color: #172554;
+            margin-bottom: 12px;
+        }
+
+        .book-card p {
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .available {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .reserve-btn {
+            display: block;
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background: #059669;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .reserve-btn:hover {
+            background: #047857;
+        }
+
+        .reserve-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media(max-width: 800px) {
+            .book-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .book-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .header {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h2>📚 My Library</h2>
+
+        <div class="header-actions">
+            <a class="reservation-link" th:href="@{/student/reservations}">
+                📋 My Reservations
+            </a>
+
+            <a th:href="@{/student/dashboard}">
+                ← Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <h1 class="title">📖 Browse Books</h1>
+
+        <form class="search-box" th:action="@{/student/books}" method="get">
+
+            <input
+                type="text"
+                name="keyword"
+                placeholder="Search by book title, author or ISBN..."
+                th:value="${keyword}">
+
+            <button type="submit">🔍 Search</button>
+
+        </form>
+
+        <div class="book-grid" th:if="${!books.isEmpty()}">
+
+            <div class="book-card" th:each="book : ${books}">
+
+                <div class="book-icon">📘</div>
+
+                <h3 th:text="${book.title}">Book Title</h3>
+
+                <p>
+                    <strong>Author:</strong>
+                    <span th:text="${book.author}"></span>
+                </p>
+
+                <p>
+                    <strong>ISBN:</strong>
+                    <span th:text="${book.isbn}"></span>
+                </p>
+
+                <p>
+                    <strong>Available Quantity:</strong>
+                    <span th:text="${book.quantity}"></span>
+                </p>
+
+                <p th:if="${book.quantity > 0}" class="available">
+                    ✓ Available
+                </p>
+
+                <p th:if="${book.quantity <= 0}" class="unavailable">
+                    ✗ Currently Unavailable
+                </p>
+
+                <form th:if="${book.quantity > 0}"
+                      th:action="@{/student/reservations/create}"
+                      method="post">
+
+                    <input type="hidden" name="bookId" th:value="${book.id}">
+
+                    <button type="submit" class="reserve-btn">
+                        📚 Reserve Book
+                    </button>
+
+                </form>
+
+                <button th:if="${book.quantity <= 0}"
+                        class="reserve-btn"
+                        type="button"
+                        disabled>
+                    Currently Unavailable
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="empty" th:if="${books.isEmpty()}">
+            <h3>📚 No Books Found</h3>
+            <br>
+            <p>Try searching with another title, author or ISBN.</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

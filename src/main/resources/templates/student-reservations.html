@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reservations | Library Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 30px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #263b80;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 6px;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #263b80;
+            color: white;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>📚 My Reservations</h1>
+            <p>View your reserved books below.</p>
+        </div>
+
+        <a class="back-btn" th:href="@{/student/dashboard}">
+            ← Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage != null}"
+         class="message success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage != null}"
+         class="message error"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="table-box">
+
+        <div th:if="${#lists.isEmpty(reservations)}" class="empty">
+            <h3>No Reservations Found</h3>
+            <p>You have not reserved any books yet.</p>
+            <br>
+            <a th:href="@{/student/books}">Browse Books</a>
+        </div>
+
+        <table th:unless="${#lists.isEmpty(reservations)}">
+
+            <thead>
+                <tr>
+                    <th>Reservation ID</th>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Reservation Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="reservation : ${reservations}">
+                    <td th:text="${reservation.id}"></td>
+                    <td th:text="${reservation.book.title}"></td>
+                    <td th:text="${reservation.book.author}"></td>
+                    <td th:text="${reservation.reservationDate}"></td>
+                    <td>
+                        <span class="status"
+                              th:text="${reservation.status}">
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

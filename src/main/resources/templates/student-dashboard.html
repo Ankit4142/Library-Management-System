@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | Library Management</title>
+
+    <link rel="stylesheet" th:href="@{/css/theme.css}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-color, #f4f6fb);
+            color: var(--text-color, #263238);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #1e3c72;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px 15px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2a5298;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            color: var(--text-color, #1e3c72);
+            font-size: 28px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .theme-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .theme-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .welcome {
+            background: linear-gradient(135deg, #1e3c72, #4776c7);
+            color: white;
+            padding: 35px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            line-height: 1.6;
+            color: #e8edff;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            color: var(--text-color, #1e3c72);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--card-bg, white);
+            color: var(--text-color, #263238);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color, #dddddd);
+            box-shadow: 0 4px 15px var(--shadow-color, rgba(0, 0, 0, 0.06));
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--text-color, #1e3c72);
+        }
+
+        .card p {
+            color: var(--secondary-text, #777);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .card a {
+            display: inline-block;
+            margin-top: 18px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            color: #e74c3c;
+        }
+
+        .notice {
+            margin-top: 30px;
+            background: var(--card-bg, white);
+            color: var(--text-color, #263238);
+            padding: 22px;
+            border-radius: 12px;
+            border-left: 5px solid #4776c7;
+            border-top: 1px solid var(--border-color, #dddddd);
+            border-right: 1px solid var(--border-color, #dddddd);
+            border-bottom: 1px solid var(--border-color, #dddddd);
+        }
+
+        .notice h3 {
+            color: var(--text-color, #1e3c72);
+            margin-bottom: 10px;
+        }
+
+        .notice p {
+            color: var(--secondary-text, #777);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 18px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .topbar-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">📚 My Library</div>
+
+        <a th:href="@{/student/dashboard}" class="active">
+            🏠 Dashboard
+        </a>
+
+        <a th:href="@{/student/books}">
+            📖 Browse Books
+        </a>
+
+        <a th:href="@{/student/my-books}">
+            📚 My Issued Books
+        </a>
+
+        <a th:href="@{/student/profile}">
+            👤 My Profile
+        </a>
+
+        <a th:href="@{/student/fine-history}">
+            💰 My Fine History
+        </a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <h1>Student Dashboard</h1>
+
+            <div class="topbar-actions">
+
+                <button type="button" class="theme-btn" onclick="toggleTheme()">
+                    🌙 / ☀️ Change Theme
+                </button>
+
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="logout-btn">
+                        Logout ↗
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        <section class="welcome">
+
+            <h2>Welcome to Your Library! 👋</h2>
+
+            <p>
+                Explore thousands of learning opportunities.
+                Browse books, manage your issued books and
+                make the most of your library membership.
+            </p>
+
+        </section>
+
+        <h2 class="section-title">My Library Services</h2>
+
+        <div class="cards">
+
+            <div class="card" id="browse-books">
+
+                <div class="card-icon">📖</div>
+
+                <h3>Browse Books</h3>
+
+                <p>
+                    Explore the library collection and discover
+                    books for your learning journey.
+                </p>
+
+                <a th:href="@{/student/books}">
+                    Explore Books →
+                </a>
+
+            </div>
+
+            <div class="card" id="my-books">
+
+                <div class="card-icon">📚</div>
+
+                <h3>My Issued Books</h3>
+
+                <p>
+                    Keep track of your issued books,
+                    due dates and return status.
+                </p>
+
+                <a th:href="@{/student/my-books}">
+                    View Issued Books →
+                </a>
+
+            </div>
+
+            <div class="card" id="profile">
+
+                <div class="card-icon">👤</div>
+
+                <h3>My Profile</h3>
+
+                <p>
+                    Manage your student account and
+                    personal information.
+                </p>
+
+                <a th:href="@{/student/profile}">
+                    View Profile →
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">💰</div>
+
+                <h3>My Fine History</h3>
+
+                <p>
+                    View your total fine, paid fine,
+                    unpaid fine and payment records.
+                </p>
+
+                <a th:href="@{/student/fine-history}">
+                    View Fine History →
+                </a>
+
+            </div>
+
+            <div class="card">
+
+                <div class="card-icon">📅</div>
+
+                <h3>Issue History</h3>
+
+                <p>
+                    View your previous book issue
+                    and return records.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <h3>📢 Library Notice</h3>
+
+            <p>
+                Welcome to the Student Portal.
+                More library services will become available
+                as we complete the next development steps.
+            </p>
+
+        </div>
+
+    </main>
+
+    <script th:src="@{/js/theme.js}"></script>
+
+</body>
+</html>

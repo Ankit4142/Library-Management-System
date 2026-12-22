@@ -1,0 +1,43 @@
+/* Light Theme */
+:root {
+    --bg-color: #f4f6f9;
+    --card-bg: #ffffff;
+    --text-color: #222222;
+    --secondary-text: #666666;
+    --border-color: #dddddd;
+    --sidebar-bg: #ffffff;
+    --input-bg: #ffffff;
+    --shadow-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Dark Theme */
+[data-theme="dark"] {
+    --bg-color: #121826;
+    --card-bg: #1e293b;
+    --text-color: #f1f5f9;
+    --secondary-text: #cbd5e1;
+    --border-color: #334155;
+    --sidebar-bg: #1e293b;
+    --input-bg: #273449;
+    --shadow-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Global Theme Styles */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.theme-card {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+.theme-input {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Book</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 22px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>✏️ Edit Book</h2>
+
+    <form th:action="@{/books/update/{id}(id=${book.id})}"
+          th:object="${book}" method="post">
+
+        <label>Book Title</label>
+        <input type="text" th:field="*{title}" required>
+
+        <label>Author</label>
+        <input type="text" th:field="*{author}" required>
+
+        <label>ISBN</label>
+        <input type="text" th:field="*{isbn}" required>
+
+        <label>Quantity</label>
+        <input type="number" th:field="*{quantity}" min="0" required>
+
+        <label>Price</label>
+        <input type="number" th:field="*{price}" min="0" step="0.01" required>
+
+        <button type="submit">Update Book</button>
+
+    </form>
+
+    <a href="/books" class="back">← Back to Books</a>
+
+</div>
+
+</body>
+</html>

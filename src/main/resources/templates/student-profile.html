@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | My Library</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #263b80;
+        }
+
+        .header a, .edit-button {
+            text-decoration: none;
+            color: white;
+            background: #263b80;
+            padding: 12px 18px;
+            border-radius: 7px;
+        }
+
+        .profile-icon {
+            width: 90px;
+            height: 90px;
+            background: #e5eaff;
+            color: #263b80;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 20px;
+        }
+
+        .profile-name {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-name h2 {
+            color: #263b80;
+            margin-bottom: 8px;
+        }
+
+        .edit-button-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .edit-button:hover, .header a:hover {
+            background: #192b68;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .detail {
+            background: #f7f8fc;
+            padding: 18px;
+            border-radius: 9px;
+        }
+
+        .detail span {
+            display: block;
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .detail strong {
+            color: #263b80;
+            word-break: break-word;
+        }
+
+        .message {
+            text-align: center;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 8px;
+            color: #856404;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 12px;
+            background: #d1e7dd;
+            color: #0f5132;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h2>👨‍🎓 My Profile</h2>
+            <a th:href="@{/student/dashboard}">← Dashboard</a>
+        </div>
+
+        <div th:if="${successMessage != null}"
+             class="success-message"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${student != null}">
+
+            <div class="profile-icon">👤</div>
+
+            <div class="profile-name">
+                <h2 th:text="${student.name}">Student Name</h2>
+                <p>Student Profile</p>
+            </div>
+
+            <div class="edit-button-container">
+                <a th:href="@{/student/profile/edit}" class="edit-button">
+                    ✏️ Edit Profile
+                </a>
+            </div>
+
+            <div class="profile-details">
+
+                <div class="detail">
+                    <span>Student ID</span>
+                    <strong th:text="${student.id}">1</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Full Name</span>
+                    <strong th:text="${student.name}">Student Name</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Email Address</span>
+                    <strong th:text="${student.email}">email@example.com</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Phone Number</span>
+                    <strong th:text="${student.phone}">Phone</strong>
+                </div>
+
+                <div class="detail">
+                    <span>Course</span>
+                    <strong th:text="${student.course}">Course</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div th:if="${student == null}" class="message">
+            <h3>Profile Not Found!</h3>
+            <p>Your student record could not be found.</p>
+        </div>
+
+    </div>
+
+</body>
+</html>

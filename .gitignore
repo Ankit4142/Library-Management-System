@@ -1,0 +1,48 @@
+HELP.md
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Java compiled files
+*.class
+
+# Application logs
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# Database credentials and local configuration
+application.properties
+application-local.properties
+
+# IDE files
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+
+# Build files
+build/
+dist/
+nbbuild/
+nbdist/
+.nb-gradle/
+.apt_generated
+/nbproject/private/
+
+# OS files
+.DS_Store
+Thumbs.db
