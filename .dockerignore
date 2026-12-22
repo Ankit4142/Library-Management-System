@@ -1,0 +1,12 @@
+﻿.git
+.gitignore
+.vscode/
+.idea/
+target/
+build/
+*.log
+*.class
+.env
+.env.*
+**/application.properties
+**/application-local.properties
